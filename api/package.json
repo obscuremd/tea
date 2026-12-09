@@ -1,0 +1,48 @@
+{
+  "name": "tea-api",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Tea's Express + MongoDB API (interim, until the C# backend in ../server replaces it)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/index.ts",
+    "build": "tsup src/index.ts --format esm --target node20 --sourcemap --clean",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "migrate:legacy": "tsx scripts/migrate-legacy.ts",
+    "dev:demo": "tsx scripts/demo.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.0.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.0.0",
+    "nodemailer": "^7.0.0",
+    "socket.io": "^4.8.4",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.0.0",
+    "@types/nodemailer": "^7.0.0",
+    "@types/supertest": "^7.2.1",
+    "mongodb-memory-server": "^12.0.0",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2",
+    "tsup": "^8.0.0",
+    "tsx": "^4.23.0",
+    "typescript": "~6.0.3",
+    "vitest": "^3.0.0"
+  }
+}

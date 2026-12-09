@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Tea theme, "Rosé Noir" (see docs/SCREENS.md §7 "Design system").
+ * Tea's identity (the cup-and-bubble logo, its rose → indigo gradient, its indigo night) set in the
+ * app's editorial manner: ivory type, serif titles, hairlines, filled surfaces. Rose is the one accent
+ * (active tab, unread, focus); the gradient is kept for brand moments (Create, unseen stories, the logo).
+ * The app is dark-only, so :root and .dark:root hold the same values. A future light theme goes in :root.
+ */
+@layer base {
+  :root {
+    --background: 240 20% 7%; /* #0E0E15  ink: Tea's indigo night, deepened */
+    --foreground: 33 29% 94%; /* #F4F0EB  warm ivory */
+    --card: 235 21% 11%; /* #171823  surface: cards, sheets, inputs */
+    --card-foreground: 33 29% 94%;
+    --popover: 236 19% 14%; /* #1D1E2B  raised: menus, dialogs, sheets */
+    --popover-foreground: 33 29% 94%;
+    --primary: 33 29% 94%; /* ivory: primary buttons, selected chips */
+    --primary-foreground: 240 20% 7%;
+    --secondary: 236 20% 17%; /* #222333  filled controls: chips, quiet buttons */
+    --secondary-foreground: 33 29% 94%;
+    --muted: 236 20% 17%;
+    --muted-foreground: 235 17% 62%; /* #8C8FAE  Tea's lavender grey */
+    --accent: 236 20% 17%;
+    --accent-foreground: 33 29% 94%;
+    --destructive: 5 85% 65%; /* #F2685C  coral, kept apart from the rose accent */
+    --destructive-foreground: 0 0% 100%;
+    --border: 237 18% 20%; /* #2A2B3C  hairlines */
+    --input: 235 17% 25%; /* #34364A */
+    --ring: 341 63% 56%;
+    --radius: 0.75rem;
+
+    /* Tea extras */
+    --rose: 341 63% 56%; /* #D64975  the accent: active tab, unread, focus */
+    --rose-soft: 342 77% 72%; /* #EE7FA0  rose for small text and links on ink */
+    --indigo: 234 39% 48%; /* #4A53A9  the other end of the Tea gradient */
+    --indigo-deep: 227 54% 18%; /* #152046  deep end, for large gradient fills */
+    --success: 150 30% 61%; /* #7DB99B  sage */
+    --warning: 39 55% 67%; /* #D9B97C  champagne */
+
+    --chart-1: 341 63% 56%;
+    --chart-2: 234 39% 48%;
+    --chart-3: 150 30% 61%;
+    --chart-4: 39 55% 67%;
+    --chart-5: 235 17% 62%;
+  }
+
+  .dark:root {
+    --background: 240 20% 7%; /* #0E0E15  ink: Tea's indigo night, deepened */
+    --foreground: 33 29% 94%; /* #F4F0EB  warm ivory */
+    --card: 235 21% 11%; /* #171823  surface: cards, sheets, inputs */
+    --card-foreground: 33 29% 94%;
+    --popover: 236 19% 14%; /* #1D1E2B  raised: menus, dialogs, sheets */
+    --popover-foreground: 33 29% 94%;
+    --primary: 33 29% 94%; /* ivory: primary buttons, selected chips */
+    --primary-foreground: 240 20% 7%;
+    --secondary: 236 20% 17%; /* #222333  filled controls: chips, quiet buttons */
+    --secondary-foreground: 33 29% 94%;
+    --muted: 236 20% 17%;
+    --muted-foreground: 235 17% 62%; /* #8C8FAE  Tea's lavender grey */
+    --accent: 236 20% 17%;
+    --accent-foreground: 33 29% 94%;
+    --destructive: 5 85% 65%; /* #F2685C  coral, kept apart from the rose accent */
+    --destructive-foreground: 0 0% 100%;
+    --border: 237 18% 20%; /* #2A2B3C  hairlines */
+    --input: 235 17% 25%; /* #34364A */
+    --ring: 341 63% 56%;
+    --radius: 0.75rem;
+
+    /* Tea extras */
+    --rose: 341 63% 56%; /* #D64975  the accent: active tab, unread, focus */
+    --rose-soft: 342 77% 72%; /* #EE7FA0  rose for small text and links on ink */
+    --indigo: 234 39% 48%; /* #4A53A9  the other end of the Tea gradient */
+    --indigo-deep: 227 54% 18%; /* #152046  deep end, for large gradient fills */
+    --success: 150 30% 61%; /* #7DB99B  sage */
+    --warning: 39 55% 67%; /* #D9B97C  champagne */
+
+    --chart-1: 341 63% 56%;
+    --chart-2: 234 39% 48%;
+    --chart-3: 150 30% 61%;
+    --chart-4: 39 55% 67%;
+    --chart-5: 235 17% 62%;
+  }
+}

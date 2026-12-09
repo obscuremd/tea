@@ -1,11 +1,17 @@
 {
-  "files": [],
-  "references": [
-    {
-      "path": "./tsconfig.app.json"
-    },
-    {
-      "path": "./tsconfig.node.json"
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": ["./*"],
+      // Workarounds for packaging bugs in Expo SDK 56 / React Native 0.85 type definitions:
+      // expo-router's .d.ts files import "expo-router/src/*" (only exists in its repo) and
+      // react-native's package.json "exports" hides its own "types/*" folder from TypeScript.
+      "expo-router/src": ["./node_modules/expo-router/build"],
+      "expo-router/src/*": ["./node_modules/expo-router/build/*"],
+      "react-native/types/*": ["./node_modules/react-native/types/*"],
+      "@react-native/virtualized-lists/*": ["./node_modules/@react-native/virtualized-lists/*"]
     }
-  ]
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"]
 }

@@ -1,0 +1,63 @@
+Tea
+
+What's the tea? A social app: feed, Shorts, stories, live chat, notifications and rewards. One design ("Rosé Noir") across the phone app and the website, both talking to the same API.
+
+What lives where
+
+- client/ is the phone app (Expo / React Native, Reusables + NativeWind). Run it in Expo Go.
+- web/ is the website (Vite + React + Tailwind). Same design and the same API as the app.
+- api/ is the Express + MongoDB API the app and website use today. It includes live chat (Socket.IO), email codes and Cloudinary uploads.
+- server/ is the C# / ASP.NET Core API you are building by following docs/backend/. It will replace api/ when it's ready.
+- shared/api-types.ts is the API contract. The app, the website and the API all use these types, so they can't drift apart, and the C# API must return the same JSON.
+- docs/ has SCREENS.md (the design system and every screen), the backend guide, and screen exports.
+- design/ has the logo and app icon sources (SVG).
+
+Run it locally (three terminals)
+
+```bash
+cd api && npm install && npm run dev
+```
+
+```bash
+cd web && npm install && npm run dev
+```
+
+```bash
+cd client && npm install && npx expo start
+```
+
+- api/.env holds the server secrets (MongoDB, JWT, Cloudinary, Gmail SMTP). It is git-ignored. Copy api/.env.example to start.
+- client/.env.local points the app at the API. On a phone use your Mac's Wi-Fi address, e.g. http://192.168.100.53:8800, not localhost.
+- web/.env.local points the website at the API (http://localhost:8800 by default).
+
+Try it without touching your database
+
+```bash
+cd api && npm run dev:demo
+```
+
+That starts the real API on a throwaway in-memory database with sample people, posts and a chat. Sign in as demo@tea.app with password tea-demo-pass.
+
+Checks
+
+```bash
+cd api && npm test
+```
+
+```bash
+cd client && npm run typecheck
+```
+
+```bash
+cd web && npm run typecheck
+```
+
+Moving the old Tea content across
+
+The first Tea site's data (5 users, 18 posts, comments and chats) is in the "social" database on the same cluster. This copies it into the database in api/.env. It does a dry run first and only writes with --apply.
+
+```bash
+cd api && npm run migrate:legacy
+```
+
+Old accounts have no password (the old site used Clerk). Those people sign in with "Email code", or set a password with "Forgot password?".

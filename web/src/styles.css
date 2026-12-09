@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Tea, "Rosé Noir": the same tokens as the app (client/global.css). Tea's identity (the cup-and-bubble
+ * logo, the rose → indigo gradient, the indigo night) in the app's editorial manner: ivory type,
+ * soft Fraunces titles, Figtree text, hairlines and filled surfaces. Rose is the one accent.
+ */
+@layer base {
+  :root {
+    --background: 240 20% 7%; /* #0E0E15 */
+    --foreground: 33 29% 94%; /* #F4F0EB ivory */
+    --card: 235 21% 11%; /* #171823 */
+    --popover: 236 19% 14%; /* #1D1E2B */
+    --secondary: 236 20% 17%; /* #222333 */
+    --muted-foreground: 235 17% 62%; /* #8C8FAE */
+    --border: 237 18% 20%; /* #2A2B3C */
+    --input: 235 17% 25%; /* #34364A */
+    --destructive: 5 85% 65%; /* #F2685C */
+    --rose: 341 63% 56%; /* #D64975 */
+    --rose-soft: 342 77% 72%; /* #EE7FA0 */
+    --indigo: 234 39% 48%; /* #4A53A9 */
+    --indigo-deep: 227 54% 18%; /* #152046 */
+    --success: 150 30% 61%;
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Figtree', system-ui, sans-serif;
+  }
+
+  body {
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: rgba(214, 73, 117, 0.35);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--rose));
+    outline-offset: 2px;
+  }
+
+  /* quiet scrollbars, as on the old Tea site */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--input));
+    border-radius: 999px;
+  }
+}
+
+@layer components {
+  /* small spaced-out capitals that label groups ("eyebrows") */
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground;
+  }
+  .surface {
+    @apply rounded-3xl border border-white/[0.04] bg-card;
+  }
+  .text-gradient {
+    @apply bg-brand bg-clip-text text-transparent;
+  }
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--card)) 0%,
+      hsl(var(--secondary)) 50%,
+      hsl(var(--card)) 100%
+    );
+    background-size: 800px 100%;
+    @apply animate-shimmer rounded-xl;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

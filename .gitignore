@@ -1,0 +1,21 @@
+# dependencies and builds
+node_modules/
+dist/
+web-build/
+.expo/
+
+# secrets: never commit these
+.env
+.env.local
+.env*.local
+
+# local backups and editor/OS noise
+.backups/
+.DS_Store
+*.log
+.vscode/
+.idea/
+
+# C# build output
+server/**/bin/
+server/**/obj/
