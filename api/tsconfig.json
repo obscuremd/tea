@@ -14,8 +14,8 @@
     "verbatimModuleSyntax": false,
     "noEmit": true,
     "paths": {
-      "@shared/*": ["./../shared/*"]
+      "@contract/*": ["./contract/*"]
     }
   },
-  "include": ["src", "test", "scripts", "../shared"]
+  "include": ["src", "test", "scripts", "contract"]
 }

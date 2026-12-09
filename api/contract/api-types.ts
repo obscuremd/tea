@@ -4,7 +4,7 @@
  * One file, used by all three projects, so they can't drift apart:
  *   - api/     (Express) builds responses that match these types
  *   - client/  (Expo app) re-exports them from client/lib/api/types.ts
- *   - web/     (website) imports them from @shared/api-types
+ *   - web/     (website) imports them from @contract/api-types
  *
  * Types only, no code: every import of this file disappears at build time.
  * When the C# backend replaces the Express one, its DTOs must produce the same JSON (ASP.NET Core

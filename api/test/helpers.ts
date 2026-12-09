@@ -1,7 +1,7 @@
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import request from 'supertest';
-import type { AuthResponse } from '@shared/api-types';
+import type { AuthResponse } from '@contract/api-types';
 import { createApp } from '../src/app';
 import { outbox } from '../src/lib/mail';
 

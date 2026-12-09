@@ -1,9 +1,9 @@
 Tea phone app (Expo + React Native Reusables)
 
-Built with Expo Router, NativeWind and React Native Reusables (shadcn/ui for React Native). It talks to the Express API in ../api today and will talk to the C# API in ../server later; both return the shapes in ../shared/api-types.ts.
+Built with Expo Router, NativeWind and React Native Reusables (shadcn/ui for React Native). It talks to the Express API in ../api today and will talk to the C# API in ../server later; both return the shapes in ../api/contract/api-types.ts.
 
-- What each screen looks like and does: ../docs/SCREENS.md (section 7 is the current design, "Rosé Noir")
-- The C# backend course: ../docs/backend/
+- What each screen looks like and does: docs/SCREENS.md (section 7 is the current design, "Rosé Noir"); exports of the original screens are in docs/screens/
+- The C# backend course: ../server/docs/
 
 Run it
 
@@ -50,7 +50,7 @@ components/
   motion.tsx                 PressableScale, FadeInItem, count-ups (one easing curve for everything)
 lib/
   api/                       the only place that talks to the backend
-    types.ts                 re-exports ../shared/api-types.ts (the contract) plus app-only types
+    types.ts                 re-exports ../api/contract/api-types.ts (the contract) plus app-only types
     client.ts                fetch wrapper, tokens and refresh, mock/real switch
     auth.ts social.ts chat.ts media.ts rewards.ts  one function per endpoint
     mock-data.ts             in-memory data for running without a server
@@ -59,12 +59,14 @@ lib/
   theme.ts                   colours, the Tea gradient and font names for non-Tailwind places
 assets/fonts/                Fraunces Soft (the display serif), baked from the variable font
 global.css / tailwind.config.js  design tokens (docs/SCREENS.md section 7)
+docs/                        SCREENS.md (screens + design system) and the original screen exports
+design/                      logo and app icon sources (SVG)
 ```
 
 Patterns to follow
 
 - Screens never call fetch. Use api.* with TanStack Query, e.g. `useQuery({ queryKey: ['feed', tab], queryFn: () => api.posts.feed(tab) })`, and after a change `queryClient.invalidateQueries({ queryKey: [...] })`.
-- New endpoint: add the type to ../shared/api-types.ts, add a function to the matching lib/api/*.ts with `request('<feature>', real, mock)`, then use it in the screen.
+- New endpoint: add the type to ../api/contract/api-types.ts, add a function to the matching lib/api/*.ts with `request('<feature>', real, mock)`, then use it in the screen.
 - Uploads: `api.media.uploadImage(uri)` signs with the API, sends the file straight to Cloudinary and registers it; pass the returned media id to the post or profile call.
 - Styling: Tailwind classes via NativeWind, following docs/SCREENS.md section 7. Colours: bg-background, bg-card, border-border, text-foreground, text-muted-foreground, and rose (text-rose-soft, bg-rose) for the one accent. The Tea gradient (GRADIENT in lib/theme.ts) is for brand moments only.
 - Type: font-display (Fraunces Soft) for titles, names and big numbers, font-display-italic for the italic; everything else is Figtree through the normal font-medium / font-semibold classes, which are remapped to the right font files.

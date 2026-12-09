@@ -2,7 +2,7 @@
 
 > **Use this file instead of the Figma PDF.** It was produced from `mobile screen.pdf` (one Figma board titled
 > **"Dark Mode"**, 67 phone frames at 390 × 844 pt, iPhone 13/14 size). Every frame was exported to
-> [`docs/screens/`](screens/) so you can still *see* a screen when you need to, and this document describes
+> [`client/docs/screens/`](screens/) so you can still *see* a screen when you need to, and this document describes
 > what each one contains, how it maps to a route in the app, and what data it needs from the backend.
 >
 > The app is now Tea, styled "Rosé Noir", and the marketplace and wallet are gone (Dec 2026). §2–§4 describe the
@@ -388,7 +388,7 @@ All in `client/components/motion.tsx`, one curve (`EASE` in `lib/theme.ts`, a so
 | **Discover** | Serif title, pill search, recent searches (saved on submit only), a featured "Trending now" story, a Shorts row, a numbered "Most talked about" list, serif topic tiles (8, "See all" for the rest), people to follow |
 | **Notifications / Messages / DM** | Messages is its own tab. Hairline-separated rows, monochrome type badges, rose unread; DM has ivory bubbles for you and soft grey bubbles for them, live delivery and read ticks (rose when read), plus a ⋮ menu (profile, mute, report) |
 | **Profile / Rewards / Settings** | Serif name and stats, filled rank label, verified tick beside the handle; Rewards shows points at 64 pt with a thin rose progress line and a monochrome rank ladder; Settings rows with thin icons and eyebrow field labels (name, username, bio, location, website), your sign-in email, log out and delete |
-| **App icon** | The Tea mark (gradient cup and speech bubble) on ink with a soft rose glow. Sources in `design/tea-*.svg`; PNGs in `client/assets/images` (`icon`, `adaptive-icon`, `favicon`, `splash-mark`) and `web/public` |
+| **App icon** | The Tea mark (gradient cup and speech bubble) on ink with a soft rose glow. Sources in `client/design/tea-*.svg`; PNGs in `client/assets/images` (`icon`, `adaptive-icon`, `favicon`, `splash-mark`) and `web/public` |
 | **Stories** | "Your story" opens a full-screen composer: one photo, an optional line, shared for 24 hours |
 
 ### 7.5 Shorts
@@ -403,7 +403,7 @@ All in `client/components/motion.tsx`, one curve (`EASE` in `lib/theme.ts`, a so
 - Pauses when another screen opens on top (comments, a profile).
 - A Short is a post whose media is one vertical video (`Media.type === 'video'`, with `thumbnailUrl`,
   `durationSec`, `status`). The mock uses free sample clips from Mixkit; the backend side is
-  `docs/BACKEND_GUIDE.md` → Stage 4.5.
+  `server/docs/10-stage-4.5-shorts.md`.
 
 ### 7.6 Checklist for a new screen
 

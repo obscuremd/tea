@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Clock, Search, SearchX } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import type { Post } from '@shared/api-types';
+import type { Post } from '@contract/api-types';
 import { CommentsDialog, PostCard } from '@/components/post';
 import { AppShell } from '@/components/shell';
 import { Avatar, Button, EmptyState, Spinner } from '@/components/ui';

@@ -5,7 +5,7 @@ import type { Conversation, Message, Page } from './types';
 /**
  * REST endpoints for chat history. Live delivery (new messages appearing without refreshing,
  * typing indicators, read ticks) comes later from the SignalR hub at /hubs/chat.
- * See docs/BACKEND_GUIDE.md, Stage 6.
+ * See server/docs/12-stage-6-realtime-chat.md.
  */
 export const chatApi = {
   /** GET /conversations */

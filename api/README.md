@@ -1,6 +1,6 @@
 Tea API (Express + MongoDB)
 
-The API the app (client/) and website (web/) use while the C# backend in server/ is being built. Every response matches shared/api-types.ts, so swapping to the C# API later needs no screen changes.
+The API the app (client/) and website (web/) use while the C# backend in server/ is being built. Every response matches contract/api-types.ts (the types the app and website import too), so swapping to the C# API later needs no screen changes.
 
 Commands
 

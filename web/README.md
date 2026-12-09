@@ -1,6 +1,6 @@
 Tea website
 
-The website version of Tea: Vite + React 19 + Tailwind, built to look and behave like the phone app (same tokens, Fraunces Soft + Figtree, the Tea gradient). It talks to the API in ../api through the shared contract in ../shared/api-types.ts.
+The website version of Tea: Vite + React 19 + Tailwind, built to look and behave like the phone app (same tokens, Fraunces Soft + Figtree, the Tea gradient). It talks to the API in ../api through the shared contract in ../api/contract/api-types.ts.
 
 - npm run dev: http://localhost:5173 (start the API first: cd ../api && npm run dev, or npm run dev:demo for sample data).
 - npm run build: type-checks, then builds to dist/.

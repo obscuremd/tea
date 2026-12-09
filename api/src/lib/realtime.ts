@@ -1,5 +1,5 @@
 import type { Server } from 'socket.io';
-import type { ServerToClientEvents } from '@shared/api-types';
+import type { ServerToClientEvents } from '@contract/api-types';
 
 /**
  * The Socket.IO server, set once at start-up (src/socket.ts). Routes call `emitTo` after writing to the

@@ -2,7 +2,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Clapperboard, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import type { FeedTab, Post } from '@shared/api-types';
+import type { FeedTab, Post } from '@contract/api-types';
 import { StoriesRow } from '@/components/compose';
 import { CommentsDialog, PostCard, PostSkeleton } from '@/components/post';
 import { DiscoverAside, AppShell } from '@/components/shell';

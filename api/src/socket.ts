@@ -1,6 +1,6 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server } from 'socket.io';
-import type { ServerToClientEvents } from '@shared/api-types';
+import type { ServerToClientEvents } from '@contract/api-types';
 import { corsOptions } from './app';
 import { setRealtime, userRoom } from './lib/realtime';
 import { verifyAccessToken } from './lib/tokens';

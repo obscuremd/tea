@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { io, type Socket } from 'socket.io-client';
-import type { ServerToClientEvents } from '@shared/api-types';
+import type { ServerToClientEvents } from '@contract/api-types';
 import { API_URL, session } from './api';
 import { queryClient } from './query';
 

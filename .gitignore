@@ -19,3 +19,6 @@ web-build/
 # C# build output
 server/**/bin/
 server/**/obj/
+
+# local tooling (Claude Code preview config)
+.claude/

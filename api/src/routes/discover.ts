@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { RewardsSummary, StoryRing, TrendingTopic } from '@shared/api-types';
+import type { RewardsSummary, StoryRing, TrendingTopic } from '@contract/api-types';
 import { deliveryUrls, signUpload, verifyUpload } from '../lib/cloudinary';
 import { summariesById, toMedia, toNotifications, toPosts, toSummary } from '../lib/dto';
 import { badRequest, notFound } from '../lib/errors';

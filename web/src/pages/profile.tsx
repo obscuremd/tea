@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { BadgeCheck, Camera, Globe, MapPin, MessageCircle, Settings } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import type { Post } from '@shared/api-types';
+import type { Post } from '@contract/api-types';
 import { CommentsDialog, PostCard, PostSkeleton } from '@/components/post';
 import { AppShell, DiscoverAside } from '@/components/shell';
 import { Avatar, Button, EmptyState, IconButton, Spinner, Tabs, useToast } from '@/components/ui';

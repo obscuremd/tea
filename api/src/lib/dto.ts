@@ -7,7 +7,7 @@ import type {
   Post as PostDto,
   User as UserDto,
   UserSummary,
-} from '@shared/api-types';
+} from '@contract/api-types';
 import {
   CommentLike,
   Follow,
@@ -23,7 +23,7 @@ import type { MessageDoc } from '../models/Chat';
 import { rankFor, topicById } from './topics';
 
 /**
- * Turns database rows into the JSON the app expects (shared/api-types.ts). Lists are mapped in batches:
+ * Turns database rows into the JSON the app expects (contract/api-types.ts). Lists are mapped in batches:
  * one query for all authors, one for "did I like these", instead of one query per post.
  */
 

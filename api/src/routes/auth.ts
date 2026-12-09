@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
-import type { AuthResponse } from '@shared/api-types';
+import type { AuthResponse } from '@contract/api-types';
 import { config } from '../config';
 import { toUser } from '../lib/dto';
 import { badRequest, conflict, forbidden, HttpError, unauthorized } from '../lib/errors';

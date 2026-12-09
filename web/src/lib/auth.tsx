@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { AuthResponse, User } from '@shared/api-types';
+import type { AuthResponse, User } from '@contract/api-types';
 import { api, session } from './api';
 import { queryClient } from './query';
 import { connectRealtime, disconnectRealtime } from './realtime';

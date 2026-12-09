@@ -12,7 +12,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { createPortal } from 'react-dom';
-import type { UserSummary } from '@shared/api-types';
+import type { UserSummary } from '@contract/api-types';
 import { cn } from '@/lib/cn';
 
 /*

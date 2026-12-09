@@ -131,14 +131,16 @@ all take you to the same place.
 
 ### Where should I be?
 
-Here's the C-Orb layout and which folder each kind of command expects:
+Here's the project layout and which folder each kind of command expects:
 
 ```text
 c-orb/                          ← the repository ("repo") root
-├── client/                     ← run npm commands here (npm run web)
-├── docs/                       ← this guide
-└── server/                     ← run solution-wide commands here (dotnet test, dotnet build)
+├── client/                     ← the phone app: run npm commands here (npx expo start)
+├── web/                        ← the website (npm run dev)
+├── api/                        ← the Express API the app uses for now (npm run dev)
+└── server/                     ← your C# backend: run solution-wide commands here (dotnet test, dotnet build)
     ├── COrb.slnx
+    ├── docs/                   ← this guide
     ├── src/COrb.Api/           ← run most API commands here (dotnet run, dotnet ef, dotnet add package,
     │                              dotnet user-secrets)
     └── tests/COrb.Api.Tests/

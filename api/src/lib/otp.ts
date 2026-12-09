@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import type { OtpPurpose } from '@shared/api-types';
+import type { OtpPurpose } from '@contract/api-types';
 import { config } from '../config';
 import { Otp } from '../models/Auth';
 import { badRequest } from './errors';

@@ -1,5 +1,5 @@
 /**
- * Shapes of the data the API sends and receives. They live in /shared/api-types.ts, the one contract
+ * Shapes of the data the API sends and receives. They live in api/contract/api-types.ts, the one contract
  * the app, the website and the Express API all use; this file re-exports them for the app.
  *
  * Type-only: Babel removes these lines when bundling, so Metro never has to reach outside client/.
@@ -35,7 +35,7 @@ export type {
   UpdateProfileInput,
   User,
   UserSummary,
-} from '../../../shared/api-types';
+} from '../../../api/contract/api-types';
 
 /**
  * What the composer hands to api.posts.create: local files from the picker. The API layer uploads them

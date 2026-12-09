@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import type { Types } from 'mongoose';
-import type { AuthTokens } from '@shared/api-types';
+import type { AuthTokens } from '@contract/api-types';
 import { config } from '../config';
 import { RefreshToken } from '../models/Auth';
 import { unauthorized } from './errors';

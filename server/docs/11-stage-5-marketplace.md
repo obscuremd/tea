@@ -1,6 +1,6 @@
 # Stage 5: Marketplace
 
-**Goal:** everything in the marketplace part of the app ([`SCREENS.md`](../SCREENS.md) §4.8–4.11): browsing
+**Goal:** everything in the marketplace part of the app ([`SCREENS.md`](../../client/docs/SCREENS.md) §4.8–4.11): browsing
 products, product pages, reviews, wishlist, cart, checkout and orders for buyers; listings, orders, insights and
 a shop profile for sellers. ★★★
 

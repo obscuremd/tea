@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { io as connect } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Conversation, Message, Post } from '@shared/api-types';
+import type { Conversation, Message, Post } from '@contract/api-types';
 import { attachSocket } from '../src/socket';
 import { api, app, lastCode, signUp, startDb, stopDb } from './helpers';
 

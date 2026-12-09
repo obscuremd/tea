@@ -2,15 +2,12 @@ Tea
 
 What's the tea? A social app: feed, Shorts, stories, live chat, notifications and rewards. One design ("Rosé Noir") across the phone app and the website, both talking to the same API.
 
-What lives where
+What lives where (four folders)
 
-- client/ is the phone app (Expo / React Native, Reusables + NativeWind). Run it in Expo Go.
+- client/ is the phone app (Expo / React Native, Reusables + NativeWind). Run it in Expo Go. client/docs/SCREENS.md describes every screen and the design system; client/design/ has the logo and app icon sources.
 - web/ is the website (Vite + React + Tailwind). Same design and the same API as the app.
-- api/ is the Express + MongoDB API the app and website use today. It includes live chat (Socket.IO), email codes and Cloudinary uploads.
-- server/ is the C# / ASP.NET Core API you are building by following docs/backend/. It will replace api/ when it's ready.
-- shared/api-types.ts is the API contract. The app, the website and the API all use these types, so they can't drift apart, and the C# API must return the same JSON.
-- docs/ has SCREENS.md (the design system and every screen), the backend guide, and screen exports.
-- design/ has the logo and app icon sources (SVG).
+- api/ is the TypeScript backend (Express + MongoDB) the app and website use today, with live chat (Socket.IO), email codes and Cloudinary uploads. api/contract/api-types.ts is the API contract: the app, the website and this API all use these types, so they can't drift apart, and the C# API must return the same JSON.
+- server/ is the C# / ASP.NET Core backend you are building by following server/docs/. It will replace api/ when it's ready.
 
 Run it locally (three terminals)
 

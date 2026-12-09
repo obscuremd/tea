@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUp, CheckCheck, ChevronLeft, MessageCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import type { Message, Page } from '@shared/api-types';
+import type { Message, Page } from '@contract/api-types';
 import { AppShell } from '@/components/shell';
 import { Avatar, EmptyState, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';

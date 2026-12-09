@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ImagePlus, MapPin, Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { StoryRing } from '@shared/api-types';
+import type { StoryRing } from '@contract/api-types';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';

@@ -1,5 +1,5 @@
 import { v2 as cloudinary } from 'cloudinary';
-import type { MediaUploadSignature } from '@shared/api-types';
+import type { MediaUploadSignature } from '@contract/api-types';
 import { config } from '../config';
 import { HttpError } from './errors';
 

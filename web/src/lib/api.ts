@@ -22,10 +22,10 @@ import type {
   UpdateProfileInput,
   User,
   UserSummary,
-} from '@shared/api-types';
+} from '@contract/api-types';
 
 /**
- * The website's API client. Same endpoints as the app (shared/api-types.ts), same behaviour:
+ * The website's API client. Same endpoints as the app (api/contract/api-types.ts), same behaviour:
  * the access token goes in Authorization; on a 401 it swaps the refresh token for a new pair once.
  */
 export const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8800').replace(/\/$/, '');
@@ -267,4 +267,4 @@ export const api = {
   upload,
 };
 
-export type * from '@shared/api-types';
+export type * from '@contract/api-types';

@@ -9,8 +9,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': here('./src'),
-      // the API contract shared with the app and the API (types only)
-      '@shared': here('../shared'),
+      // the API contract in api/contract, shared with the app and the API (types only)
+      '@contract': here('../api/contract'),
     },
   },
   server: { port: 5173, fs: { allow: ['..'] } },

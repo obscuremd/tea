@@ -17,7 +17,7 @@ the checklist; when something doesn't show up in the app, this is where you comp
 | **🔒** | Requires login: the request carries `Authorization: Bearer <access token>`, and your action (or controller) has `[Authorize]` ([Stage 3](../07-stage-3-accounts-and-login.md#311-protecting-your-endpoints)) |
 | **Request** | The JSON body the app sends. `{email,password}` means `{ "email": "…", "password": "…" }`. `–` means no body |
 | **Response** | What the app expects back. A name like `Post` or `Page<Post>` refers to a type in `client/lib/api/types.ts`. `204` means "no content": success with an empty body |
-| **Screens** | Where in the app it's used. The `sNN` numbers match [`SCREENS.md`](../../SCREENS.md) |
+| **Screens** | Where in the app it's used. The `sNN` numbers match [`SCREENS.md`](../../../client/docs/SCREENS.md) |
 
 ### Rules that apply to every endpoint
 

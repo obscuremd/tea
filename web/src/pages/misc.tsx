@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import type { AppNotification, NotificationType, User } from '@shared/api-types';
+import type { AppNotification, NotificationType, User } from '@contract/api-types';
 import { Wordmark } from '@/components/brand';
 import { CommentsThread, PostCard } from '@/components/post';
 import { AppShell } from '@/components/shell';

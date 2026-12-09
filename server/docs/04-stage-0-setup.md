@@ -135,7 +135,7 @@ git status
 ```
 
 `git status` lists the files Git is about to start tracking. **Read the list before continuing.** You should
-see things like `client/`, `docs/` and `server/`, and you should **not** see any `bin/`, `obj/`,
+see things like `client/`, `web/`, `api/` and `server/`, and you should **not** see any `bin/`, `obj/`,
 `node_modules/` or `.env.local`. If they're listed, the ignore files aren't working; stop and fix that
 first.
 

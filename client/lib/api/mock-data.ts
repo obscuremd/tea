@@ -591,7 +591,7 @@ export const badges: Omit<Badge, 'achieved'>[] = [
 
 // ---------- shorts: posts whose media is a vertical video ----------
 // Sample clips from Mixkit (free licence, https://mixkit.co/license/). Fine for a demo; in production
-// Shorts come from your users' uploads (see docs/BACKEND_GUIDE.md, Stage 4.5).
+// Shorts come from your users' uploads (see server/docs/10-stage-4.5-shorts.md).
 
 const SHORT_SEED: [clipId: number, caption: string, authorId: string, topicIds: number[]][] = [
   [1214, 'Golden hour on the shore. Nothing else on the agenda.', 'u-1', [14, 24]],

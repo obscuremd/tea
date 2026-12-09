@@ -1,4 +1,4 @@
-import type { Badge, Rank, Topic } from '@shared/api-types';
+import type { Badge, Rank, Topic } from '@contract/api-types';
 
 /** The fixed topic list. Ids never change (users' interests and posts store them). */
 export const TOPICS: Topic[] = (

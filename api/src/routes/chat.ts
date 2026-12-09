@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { Conversation as ConversationDto } from '@shared/api-types';
+import type { Conversation as ConversationDto } from '@contract/api-types';
 import { summariesById, toMessage } from '../lib/dto';
 import { badRequest, forbidden, notFound } from '../lib/errors';
 import { decodeCursor, olderThan, pageOf } from '../lib/pagination';
