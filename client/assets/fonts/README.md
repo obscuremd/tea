@@ -1,0 +1,1 @@
+Fraunces Soft: static instances of Fraunces (SIL Open Font License, github.com/undercasetype/Fraunces) baked with SOFT 100, WONK 1 and opsz 28, because React Native can't set variable-font axes. The website loads the same settings from Google Fonts. Regular, Medium and Italic, with Latin, Latin Extended and Vietnamese glyphs (covers Yoruba and Igbo letters and the naira sign).
