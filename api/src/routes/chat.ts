@@ -55,6 +55,19 @@ async function loadMine(id: string, myId: string) {
   return conversation;
 }
 
+/** What each route accepts. The routes validate with these, and src/docs builds the API docs from them. */
+export const chatInputs = {
+  openConversation: z.object({ userId: objectId }),
+  messagesQuery: z.object({ before: cursor }),
+  sendMessage: z.object({
+    body: z
+      .string()
+      .trim()
+      .min(1, 'Write a message')
+      .max(4000, 'Messages are up to 4,000 characters'),
+  }),
+};
+
 /** GET /conversations: newest activity first */
 conversationsRouter.get('/', async (req, res) => {
   const rows = await Conversation.find({ members: me(req) })
@@ -65,7 +78,7 @@ conversationsRouter.get('/', async (req, res) => {
 
 /** POST /conversations { userId }: open the chat with someone (reuses the existing one) */
 conversationsRouter.post('/', async (req, res) => {
-  const { userId } = parse(z.object({ userId: objectId }), req.body);
+  const { userId } = parse(chatInputs.openConversation, req.body);
   if (userId === me(req)) throw badRequest('You can’t message yourself.', 'self_chat');
   if (!(await User.exists({ _id: userId }))) throw notFound('This account doesn’t exist.');
   const key = pairKey(me(req), userId);
@@ -87,7 +100,7 @@ conversationsRouter.get('/:id', async (req, res) => {
 /** GET /conversations/:id/messages?before=  → a page, oldest → newest; `before` loads older messages */
 conversationsRouter.get('/:id/messages', async (req, res) => {
   const conversation = await loadMine(req.params.id, me(req));
-  const q = parse(z.object({ before: cursor }), req.query);
+  const q = parse(chatInputs.messagesQuery, req.query);
   const rows = await Message.find({
     conversation: conversation._id,
     ...olderThan(decodeCursor(q.before)),
@@ -101,16 +114,7 @@ conversationsRouter.get('/:id/messages', async (req, res) => {
 /** POST /conversations/:id/messages { body }: saves it and pushes it to both people live */
 conversationsRouter.post('/:id/messages', async (req, res) => {
   const conversation = await loadMine(req.params.id, me(req));
-  const { body } = parse(
-    z.object({
-      body: z
-        .string()
-        .trim()
-        .min(1, 'Write a message')
-        .max(4000, 'Messages are up to 4,000 characters'),
-    }),
-    req.body
-  );
+  const { body } = parse(chatInputs.sendMessage, req.body);
   const message = await Message.create({ conversation: conversation._id, sender: me(req), body });
   conversation.lastMessage = body.slice(0, 200);
   conversation.lastMessageAt = message.createdAt;

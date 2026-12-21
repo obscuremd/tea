@@ -26,6 +26,8 @@ const schema = z.object({
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
   MAIL_FROM: z.string().default(''),
+  // the logo at the top of emails: a public https address (npm run email:logo makes one)
+  EMAIL_LOGO_URL: z.union([z.url({ protocol: /^https$/ }), z.literal('')]).default(''),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -66,7 +68,12 @@ export const config = {
     port: env.SMTP_PORT,
     user: env.SMTP_USER,
     pass: env.SMTP_PASS,
-    from: env.MAIL_FROM || (env.SMTP_USER ? `Tea <${env.SMTP_USER}>` : 'Tea <no-reply@localhost>'),
+    // MAIL_FROM can be a full "Name <address>" or just a name (then it is sent from SMTP_USER)
+    from:
+      env.MAIL_FROM && env.MAIL_FROM.includes('@')
+        ? env.MAIL_FROM
+        : `${env.MAIL_FROM?.trim() || 'Tea'} <${env.SMTP_USER || 'no-reply@localhost'}>`,
     enabled: Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS),
+    logoUrl: env.EMAIL_LOGO_URL || null,
   },
 };

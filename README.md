@@ -25,7 +25,8 @@ cd client && npm install && npx expo start
 
 - api/.env holds the server secrets (MongoDB, JWT, Cloudinary, Gmail SMTP). It is git-ignored. Copy api/.env.example to start.
 - client/.env.local points the app at the API. On a phone use your Mac's Wi-Fi address, e.g. http://192.168.100.53:8800, not localhost.
-- web/.env.local points the website at the API (http://localhost:8800 by default).
+- web/.env.local can point the website at the API; left empty it uses port 8800 on the same computer, which is what you want locally.
+- API docs (Swagger) are at http://localhost:8800/docs while the API runs.
 
 Try it without touching your database
 
@@ -49,9 +50,9 @@ cd client && npm run typecheck
 cd web && npm run typecheck
 ```
 
-Moving the old Tea content across
+The old Tea data
 
-The first Tea site's data (5 users, 18 posts, comments and chats) is in the "social" database on the same cluster. This copies it into the database in api/.env. It does a dry run first and only writes with --apply.
+The API uses the "social" database, which holds the first Tea site's data. The migration below upgrades it to the new models in place (every id kept, so old links still work). It does a dry run unless you add --apply, backs everything up to .backups/ first, and only touches documents still in the old shape, so running it twice is harmless.
 
 ```bash
 cd api && npm run migrate:legacy

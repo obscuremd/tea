@@ -13,5 +13,6 @@ export default defineConfig({
       '@contract': here('../api/contract'),
     },
   },
-  server: { port: 5173, fs: { allow: ['..'] } },
+  // host: true also serves the site on your Wi-Fi address, so links shared from the phone app open
+  server: { port: 5173, host: true, fs: { allow: ['..'] } },
 });

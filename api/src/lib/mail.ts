@@ -1,5 +1,7 @@
 import nodemailer from 'nodemailer';
 import { config } from '../config';
+import { renderEmail, type EmailContent } from './email-template';
+import { HttpError } from './errors';
 
 export type SentMail = { to: string; subject: string; text: string };
 
@@ -15,41 +17,92 @@ const transport = config.mail.enabled
     })
   : null;
 
+/** Shows an email in the API's terminal, so codes still work locally when nothing can be sent. */
+const printToTerminal = (mail: SentMail, why: string) =>
+  console.log(`\n✉️  (${why}) to ${mail.to}: ${mail.subject}\n${mail.text}\n`);
+
+/** Short reason for a failed send, e.g. Gmail turning down SMTP_USER / SMTP_PASS. */
+export const mailError = (err: unknown) => {
+  const e = err as { code?: string; response?: string; message?: string };
+  if (e?.code === 'EAUTH') return 'the email server turned down SMTP_USER / SMTP_PASS';
+  return (e?.response ?? e?.message ?? String(err)).split('\n')[0]!;
+};
+
 export async function sendMail(mail: SentMail & { html?: string }) {
   if (config.isTest || !transport) {
     outbox.push({ to: mail.to, subject: mail.subject, text: mail.text });
-    if (!config.isTest) {
-      // no SMTP configured: show the email in the API's terminal so local sign-up still works
-      console.log(`\n✉️  (SMTP not set up) to ${mail.to}: ${mail.subject}\n${mail.text}\n`);
-    }
+    if (!config.isTest) printToTerminal(mail, 'SMTP not set up');
     return;
   }
-  await transport.sendMail({ from: config.mail.from, ...mail });
+  try {
+    await transport.sendMail({ from: config.mail.from, ...mail });
+  } catch (err) {
+    if (config.isProduction) {
+      console.error(`Email to ${mail.to} failed: ${mailError(err)}`);
+      throw new HttpError(
+        503,
+        "We couldn't send the email just now. Please try again in a minute.",
+        'mail_failed'
+      );
+    }
+    // while developing, a broken email login shouldn't stop you signing in
+    printToTerminal(mail, `not sent: ${mailError(err)}`);
+  }
 }
 
-const SUBJECTS = {
-  verify: 'Your Tea sign-up code',
-  login: 'Your Tea sign-in code',
-  reset: 'Reset your Tea password',
+/** Logs in to the email server without sending anything; null when it works, else the reason. */
+export async function checkMail(): Promise<string | null> {
+  if (!transport) return null;
+  try {
+    await transport.verify();
+    return null;
+  } catch (err) {
+    return mailError(err);
+  }
+}
+
+/** The words of each code email; the look comes from email-template.ts. */
+const CODE_EMAILS = {
+  verify: {
+    subject: 'Your Tea sign-up code',
+    eyebrow: 'Confirm your email',
+    title: 'Welcome\nto Tea.',
+    intro: 'Pull up a chair. Enter this code in Tea to finish signing up.',
+    footnote: 'Didn’t sign up for Tea? You can ignore this email.',
+  },
+  login: {
+    subject: 'Your Tea sign-in code',
+    eyebrow: 'Sign in',
+    title: 'Welcome\nback.',
+    intro: 'Here is your sign-in code. It works once.',
+    footnote: 'Wasn’t you? You can ignore this email. Nobody gets in without the code.',
+  },
+  reset: {
+    subject: 'Reset your Tea password',
+    eyebrow: 'Password reset',
+    title: 'Let’s get you\nback in.',
+    intro: 'Enter this code in Tea, then choose a new password.',
+    footnote: 'Didn’t ask to reset it? You can ignore this email. Your password stays the same.',
+  },
 } as const;
 
-export function codeEmail(to: string, code: string, purpose: keyof typeof SUBJECTS) {
-  const lead =
-    purpose === 'reset'
-      ? 'Use this code to reset your password.'
-      : purpose === 'login'
-        ? 'Use this code to sign in.'
-        : 'Welcome to Tea. Use this code to confirm your email.';
-  const text = `${lead}\n\n${code}\n\nIt expires in 10 minutes. If you didn't ask for it, you can ignore this email.`;
-  const html = `<!doctype html><html><body style="margin:0;background:#0f0f16;padding:32px 0;font-family:Helvetica,Arial,sans-serif">
-  <table role="presentation" width="100%"><tr><td align="center">
-    <table role="presentation" width="420" style="background:#181925;border-radius:20px;padding:36px;color:#f2efea">
-      <tr><td style="font-family:Georgia,serif;font-size:30px;letter-spacing:0.5px">tea</td></tr>
-      <tr><td style="padding-top:20px;font-size:15px;line-height:22px;color:#b9b9cc">${lead}</td></tr>
-      <tr><td style="padding:26px 0;font-size:34px;letter-spacing:10px;font-weight:600;color:#f2efea">${code}</td></tr>
-      <tr><td style="height:2px;background:linear-gradient(90deg,#d64975,#4a53a9);border-radius:2px"></td></tr>
-      <tr><td style="padding-top:20px;font-size:13px;line-height:20px;color:#8c8fae">It expires in 10 minutes. If you didn't ask for it, you can ignore this email.</td></tr>
-    </table>
-  </td></tr></table></body></html>`;
-  return sendMail({ to, subject: SUBJECTS[purpose], text, html });
+export type CodePurpose = keyof typeof CODE_EMAILS;
+
+/** Subject and content of a code email (also used by `npm run email:preview`). */
+export function codeEmailContent(code: string, purpose: CodePurpose) {
+  const { subject, ...words } = CODE_EMAILS[purpose];
+  return {
+    subject,
+    content: {
+      ...words,
+      preheader: `Your code is ${code}. It expires in 10 minutes.`,
+      code,
+      codeNote: 'It expires in 10 minutes.',
+    } satisfies EmailContent,
+  };
+}
+
+export function codeEmail(to: string, code: string, purpose: CodePurpose) {
+  const { subject, content } = codeEmailContent(code, purpose);
+  return sendMail({ to, subject, ...renderEmail(content, { logoUrl: config.mail.logoUrl }) });
 }

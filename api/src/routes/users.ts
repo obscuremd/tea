@@ -49,6 +49,40 @@ async function ensureUsernameFree(name: string, myId: string) {
   if (taken) throw conflict(`@${name} is taken. Try another.`, 'username_taken');
 }
 
+const validTopicIds = new Set(TOPICS.map((t) => t.id));
+
+/** What each route accepts. The routes validate with these, and src/docs builds the API docs from them. */
+export const userInputs = {
+  onboarding: z.object({
+    username,
+    firstName: shortText(40).min(1, 'Enter your first name'),
+    lastName: shortText(40),
+    phone: shortText(30),
+    address: shortText(200),
+    avatarUrl: url.nullable(),
+  }),
+  updateMe: z.object({
+    displayName: shortText(60).min(1, 'Enter a name').optional(),
+    username: username.optional(),
+    bio: shortText(300).optional(),
+    location: shortText(80).optional(),
+    website: shortText(200).optional(),
+    avatarUrl: url.nullable().optional(),
+    coverUrl: url.nullable().optional(),
+  }),
+  interests: z.object({
+    topicIds: z
+      .array(
+        z
+          .number()
+          .int()
+          .refine((id) => validTopicIds.has(id), 'Unknown topic')
+      )
+      .max(24),
+  }),
+  postsQuery: z.object({ tab: z.enum(['posts', 'tagged', 'wishlist']).default('posts'), cursor }),
+};
+
 /** GET /users/me */
 usersRouter.get('/me', requireAuth, async (req, res) => {
   res.json(await toUser(await loadMe(req), me(req)));
@@ -56,17 +90,7 @@ usersRouter.get('/me', requireAuth, async (req, res) => {
 
 /** POST /users/me/onboarding: the "About you" step after sign-up */
 usersRouter.post('/me/onboarding', requireAuth, async (req, res) => {
-  const body = parse(
-    z.object({
-      username,
-      firstName: shortText(40).min(1, 'Enter your first name'),
-      lastName: shortText(40),
-      phone: shortText(30),
-      address: shortText(200),
-      avatarUrl: url.nullable(),
-    }),
-    req.body
-  );
+  const body = parse(userInputs.onboarding, req.body);
   const user = await loadMe(req);
   await ensureUsernameFree(body.username, me(req));
   user.username = body.username;
@@ -81,18 +105,7 @@ usersRouter.post('/me/onboarding', requireAuth, async (req, res) => {
 
 /** PATCH /users/me */
 usersRouter.patch('/me', requireAuth, async (req, res) => {
-  const body = parse(
-    z.object({
-      displayName: shortText(60).min(1, 'Enter a name').optional(),
-      username: username.optional(),
-      bio: shortText(300).optional(),
-      location: shortText(80).optional(),
-      website: shortText(200).optional(),
-      avatarUrl: url.nullable().optional(),
-      coverUrl: url.nullable().optional(),
-    }),
-    req.body
-  );
+  const body = parse(userInputs.updateMe, req.body);
   const user = await loadMe(req);
   if (body.username && body.username !== user.username) {
     await ensureUsernameFree(body.username, me(req));
@@ -150,20 +163,7 @@ usersRouter.get('/me/interests', requireAuth, async (req, res) => {
 
 /** PUT /users/me/interests { topicIds } */
 usersRouter.put('/me/interests', requireAuth, async (req, res) => {
-  const valid = new Set(TOPICS.map((t) => t.id));
-  const body = parse(
-    z.object({
-      topicIds: z
-        .array(
-          z
-            .number()
-            .int()
-            .refine((id) => valid.has(id), 'Unknown topic')
-        )
-        .max(24),
-    }),
-    req.body
-  );
+  const body = parse(userInputs.interests, req.body);
   const user = await loadMe(req);
   const before = new Set(user.interests);
   const after = new Set(body.topicIds);
@@ -202,10 +202,7 @@ usersRouter.get('/:id', optionalAuth, async (req, res) => {
 usersRouter.get('/:id/posts', optionalAuth, async (req, res) => {
   const id = req.params.id === 'me' ? req.userId : parse(objectId, req.params.id);
   if (!id) throw notFound();
-  const q = parse(
-    z.object({ tab: z.enum(['posts', 'tagged', 'wishlist']).default('posts'), cursor }),
-    req.query
-  );
+  const q = parse(userInputs.postsQuery, req.query);
   const limit = 20;
   if (q.tab === 'wishlist') {
     if (id !== req.userId) throw forbidden('Saved posts are private.');

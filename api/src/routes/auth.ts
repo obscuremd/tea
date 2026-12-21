@@ -27,13 +27,11 @@ const limiter = rateLimit({
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   handler: (_req, res) =>
-    res
-      .status(429)
-      .json({
-        title: 'Too many requests',
-        status: 429,
-        detail: 'Too many attempts. Wait a few minutes and try again.',
-      }),
+    res.status(429).json({
+      title: 'Too many requests',
+      status: 429,
+      detail: 'Too many attempts. Wait a few minutes and try again.',
+    }),
 });
 authRouter.use(limiter);
 
@@ -49,9 +47,25 @@ async function authResponse(user: UserDoc): Promise<AuthResponse> {
   return { ...tokens, user: await toUser(user, String(user._id)), needsOnboarding: !user.username };
 }
 
+/** What each route accepts. The routes validate with these, and src/docs builds the API docs from them. */
+export const authInputs = {
+  register: z.object({ email, password }),
+  login: z.object({ email, password: z.string().min(1, 'Enter your password') }),
+  otpSend: z.object({
+    destination: z.string().trim().toLowerCase(),
+    purpose: z.enum(['verify', 'login', 'reset']),
+  }),
+  otpVerify: z.object({ destination: email, code, purpose: z.enum(['verify', 'login']) }),
+  refresh: z.object({ refreshToken: z.string().min(10) }),
+  logout: z.object({ refreshToken: z.string().optional() }),
+  passwordForgot: z.object({ email }),
+  passwordVerifyOtp: z.object({ email, code }),
+  passwordReset: z.object({ resetToken: z.string(), newPassword: password }),
+};
+
 /** POST /auth/register { email, password } → emails a code; the account is usable after /auth/otp/verify */
 authRouter.post('/register', async (req, res) => {
-  const body = parse(z.object({ email, password }), req.body);
+  const body = parse(authInputs.register, req.body);
   const existing = await User.findOne({ email: body.email });
   if (existing?.emailVerified) {
     throw conflict('An account with this email already exists. Log in instead.', 'email_taken');
@@ -69,10 +83,7 @@ authRouter.post('/register', async (req, res) => {
 
 /** POST /auth/login { email, password } */
 authRouter.post('/login', async (req, res) => {
-  const body = parse(
-    z.object({ email, password: z.string().min(1, 'Enter your password') }),
-    req.body
-  );
+  const body = parse(authInputs.login, req.body);
   const user = await User.findOne({ email: body.email });
   // same message whether the email or the password is wrong, so emails can't be probed
   const wrong = unauthorized('That email and password don’t match.', 'bad_credentials');
@@ -93,13 +104,7 @@ authRouter.post('/login', async (req, res) => {
 
 /** POST /auth/otp/send { destination, purpose }: (re)send a code. Email only for now. */
 authRouter.post('/otp/send', async (req, res) => {
-  const body = parse(
-    z.object({
-      destination: z.string().trim().toLowerCase(),
-      purpose: z.enum(['verify', 'login', 'reset']),
-    }),
-    req.body
-  );
+  const body = parse(authInputs.otpSend, req.body);
   if (!body.destination.includes('@')) {
     throw new HttpError(
       501,
@@ -123,10 +128,7 @@ authRouter.post('/otp/send', async (req, res) => {
 
 /** POST /auth/otp/verify { destination, code, purpose: verify | login } → signed in */
 authRouter.post('/otp/verify', async (req, res) => {
-  const body = parse(
-    z.object({ destination: email, code, purpose: z.enum(['verify', 'login']) }),
-    req.body
-  );
+  const body = parse(authInputs.otpVerify, req.body);
   await checkCode(body.destination, body.purpose, body.code);
   const user = await User.findOne({ email: body.destination });
   if (!user) throw unauthorized('No account for that email.', 'no_account');
@@ -139,27 +141,27 @@ authRouter.post('/otp/verify', async (req, res) => {
 
 /** POST /auth/refresh { refreshToken } → a new token pair (the old refresh token stops working) */
 authRouter.post('/refresh', async (req, res) => {
-  const body = parse(z.object({ refreshToken: z.string().min(10) }), req.body);
+  const body = parse(authInputs.refresh, req.body);
   res.json(await rotateRefreshToken(body.refreshToken));
 });
 
 /** POST /auth/logout { refreshToken? }: signs this device out */
 authRouter.post('/logout', async (req, res) => {
-  const body = parse(z.object({ refreshToken: z.string().optional() }), req.body ?? {});
+  const body = parse(authInputs.logout, req.body ?? {});
   if (body.refreshToken) await RefreshToken.deleteOne({ tokenHash: sha256(body.refreshToken) });
   res.status(204).end();
 });
 
 /** POST /auth/password/forgot { email }: emails a reset code if the account exists */
 authRouter.post('/password/forgot', async (req, res) => {
-  const body = parse(z.object({ email }), req.body);
+  const body = parse(authInputs.passwordForgot, req.body);
   if (await User.exists({ email: body.email })) await sendCode(body.email, 'reset');
   res.status(204).end();
 });
 
 /** POST /auth/password/verify-otp { email, code } → { resetToken } (valid 15 minutes, single use) */
 authRouter.post('/password/verify-otp', async (req, res) => {
-  const body = parse(z.object({ email, code }), req.body);
+  const body = parse(authInputs.passwordVerifyOtp, req.body);
   await checkCode(body.email, 'reset', body.code);
   const user = await User.findOne({ email: body.email });
   if (!user) throw unauthorized('No account for that email.', 'no_account');
@@ -168,7 +170,7 @@ authRouter.post('/password/verify-otp', async (req, res) => {
 
 /** POST /auth/password/reset { resetToken, newPassword }: sets the password and signs out other devices */
 authRouter.post('/password/reset', async (req, res) => {
-  const body = parse(z.object({ resetToken: z.string(), newPassword: password }), req.body);
+  const body = parse(authInputs.passwordReset, req.body);
   const { userId, ph } = verifyResetToken(body.resetToken);
   const user = await User.findById(userId);
   if (!user || sha256(user.passwordHash ?? '').slice(0, 16) !== ph) {

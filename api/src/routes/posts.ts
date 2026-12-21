@@ -59,16 +59,46 @@ function rank(
   return scored.sort((a, b) => b.score - a.score).map((s) => s.p);
 }
 
+/** What each route accepts. The routes validate with these, and src/docs builds the API docs from them. */
+export const postInputs = {
+  feedQuery: z.object({
+    tab: z.enum(['for-you', 'friends', 'shorts']).default('for-you'),
+    cursor,
+    topic: z.string().trim().max(40).optional().nullable(),
+  }),
+  createPost: z.object({
+    caption: z.string().trim().max(2200, 'Captions are up to 2,200 characters'),
+    mediaIds: z.array(objectId).max(10, 'Up to 10 photos').default([]),
+    taggedUserIds: z.array(objectId).max(15, 'Tag up to 15 people').default([]),
+    topicIds: z
+      .array(
+        z
+          .number()
+          .int()
+          .refine((id) => topicById.has(id), 'Unknown topic')
+      )
+      .max(3, 'Pick up to 3 topics')
+      .default([]),
+    location: z.string().trim().max(80).nullable().default(null),
+  }),
+  updatePost: z.object({
+    caption: z.string().trim().max(2200).optional(),
+    location: z.string().trim().max(80).nullable().optional(),
+  }),
+  commentsQuery: z.object({ cursor }),
+  createComment: z.object({
+    body: z
+      .string()
+      .trim()
+      .min(1, 'Write a comment')
+      .max(1000, 'Comments are up to 1,000 characters'),
+    parentId: objectId.nullable().default(null),
+  }),
+};
+
 /** GET /feed?tab=for-you|friends|shorts&cursor=&topic= */
 feedRouter.get('/', optionalAuth, async (req, res) => {
-  const q = parse(
-    z.object({
-      tab: z.enum(['for-you', 'friends', 'shorts']).default('for-you'),
-      cursor,
-      topic: z.string().trim().max(40).optional().nullable(),
-    }),
-    req.query
-  );
+  const q = parse(postInputs.feedQuery, req.query);
   const viewer = req.userId ?? null;
   const topic = q.topic ? topicBySlug.get(q.topic) : null;
   if (q.topic && !topic) throw badRequest('Unknown topic', 'unknown_topic');
@@ -114,24 +144,7 @@ feedRouter.get('/', optionalAuth, async (req, res) => {
 
 /** POST /posts { caption, mediaIds, taggedUserIds, topicIds, location } */
 postsRouter.post('/', requireAuth, async (req, res) => {
-  const body = parse(
-    z.object({
-      caption: z.string().trim().max(2200, 'Captions are up to 2,200 characters'),
-      mediaIds: z.array(objectId).max(10, 'Up to 10 photos').default([]),
-      taggedUserIds: z.array(objectId).max(15, 'Tag up to 15 people').default([]),
-      topicIds: z
-        .array(
-          z
-            .number()
-            .int()
-            .refine((id) => topicById.has(id), 'Unknown topic')
-        )
-        .max(3, 'Pick up to 3 topics')
-        .default([]),
-      location: z.string().trim().max(80).nullable().default(null),
-    }),
-    req.body
-  );
+  const body = parse(postInputs.createPost, req.body);
   const files = await MediaFile.find({ _id: { $in: body.mediaIds }, owner: me(req) });
   if (files.length !== body.mediaIds.length)
     throw badRequest('Some photos didn’t finish uploading. Try again.', 'media_missing');
@@ -179,13 +192,7 @@ postsRouter.get('/:id', optionalAuth, async (req, res) => {
 postsRouter.patch('/:id', requireAuth, async (req, res) => {
   const post = await loadPost(req.params.id);
   if (String(post.author) !== me(req)) throw forbidden('You can only edit your own posts.');
-  const body = parse(
-    z.object({
-      caption: z.string().trim().max(2200).optional(),
-      location: z.string().trim().max(80).nullable().optional(),
-    }),
-    req.body
-  );
+  const body = parse(postInputs.updatePost, req.body);
   if (body.caption !== undefined) post.caption = body.caption;
   if (body.location !== undefined) post.location = body.location || null;
   await post.save();
@@ -302,7 +309,7 @@ postsRouter.post('/:id/not-interested', requireAuth, async (req, res) => {
 /** GET /posts/:id/comments?cursor=  (top-level, newest first) */
 postsRouter.get('/:id/comments', optionalAuth, async (req, res) => {
   const post = await loadPost(req.params.id);
-  const q = parse(z.object({ cursor }), req.query);
+  const q = parse(postInputs.commentsQuery, req.query);
   const rows = await Comment.find({
     post: post._id,
     parent: null,
@@ -320,17 +327,7 @@ postsRouter.get('/:id/comments', optionalAuth, async (req, res) => {
 /** POST /posts/:id/comments { body, parentId } */
 postsRouter.post('/:id/comments', requireAuth, async (req, res) => {
   const post = await loadPost(req.params.id);
-  const body = parse(
-    z.object({
-      body: z
-        .string()
-        .trim()
-        .min(1, 'Write a comment')
-        .max(1000, 'Comments are up to 1,000 characters'),
-      parentId: objectId.nullable().default(null),
-    }),
-    req.body
-  );
+  const body = parse(postInputs.createComment, req.body);
   const parent = body.parentId
     ? await Comment.findOne({ _id: body.parentId, post: post._id })
     : null;

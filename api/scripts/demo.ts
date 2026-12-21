@@ -183,6 +183,7 @@ const server = createServer(createApp());
 attachSocket(server);
 server.listen(config.port, () => {
   console.log(`\nTea API (demo data, in memory) on http://localhost:${config.port}`);
+  console.log(`API docs (Swagger): http://localhost:${config.port}/docs`);
   console.log('Sign in as demo@tea.app / tea-demo-pass\n');
 });
 

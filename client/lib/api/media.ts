@@ -3,6 +3,24 @@ import { ApiError, http, request } from './client';
 import * as db from './mock-data';
 import type { Media, MediaUploadSignature, RegisterMediaInput } from './types';
 
+/**
+ * The biggest files Cloudinary's free plan takes. Anything bigger gets cut off part-way through the upload,
+ * which on a phone looks like a network error, so the app checks before it starts.
+ */
+export const MEDIA_LIMITS = { videoMB: 100, photoMB: 10 } as const;
+
+/** Why a picked file can't be uploaded (too big), or null if it's fine. */
+export function tooLargeReason(asset: { type?: string | null; fileSize?: number }) {
+  if (!asset.fileSize) return null; // size unknown: let Cloudinary decide
+  const isVideo = asset.type === 'video';
+  const limit = isVideo ? MEDIA_LIMITS.videoMB : MEDIA_LIMITS.photoMB;
+  const mb = asset.fileSize / (1024 * 1024);
+  if (mb <= limit) return null;
+  return isVideo
+    ? `This video is ${Math.round(mb)} MB. Shorts can be up to ${limit} MB, so trim it or pick a shorter clip.`
+    : `This photo is ${Math.round(mb)} MB. Photos can be up to ${limit} MB.`;
+}
+
 /** The fields of Cloudinary's upload response we use. */
 type CloudinaryResult = {
   public_id: string;
@@ -26,6 +44,31 @@ const mimeFor = (uri: string, type: 'image' | 'video') => {
 };
 
 /**
+ * POSTs a form with XMLHttpRequest rather than fetch. Expo replaces fetch with its own, which can only send
+ * files already loaded into memory ("Unsupported FormDataPart implementation" for { uri } files). React
+ * Native's XMLHttpRequest hands { uri, name, type } files to the phone, which streams them from disk, so
+ * a big video never has to fit in the app's memory.
+ */
+function postForm(url: string, form: FormData) {
+  return new Promise<{ status: number; body: unknown }>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    xhr.onload = () => {
+      let body: unknown = null;
+      try {
+        body = JSON.parse(xhr.responseText);
+      } catch {
+        // not JSON (e.g. a proxy's error page): the status code still says what happened
+      }
+      resolve({ status: xhr.status, body });
+    };
+    xhr.onerror = () => reject(new Error(`network error (status ${xhr.status})`));
+    xhr.ontimeout = () => reject(new Error('timed out'));
+    xhr.send(form);
+  });
+}
+
+/**
  * Uploads one local file (from the photo picker) and returns a Media record:
  *   1. POST /media/sign      → permission to upload into our Cloudinary folder
  *   2. POST to Cloudinary    → the file goes straight there, not through our API
@@ -44,25 +87,28 @@ async function uploadFile(uri: string, type: 'image' | 'video'): Promise<Media> 
   }
   for (const [k, v] of Object.entries(ticket.fields)) form.append(k, String(v));
 
-  let res: Response;
+  let res: { status: number; body: unknown };
   try {
-    res = await fetch(ticket.uploadUrl, { method: 'POST', body: form });
-  } catch {
+    res = await postForm(ticket.uploadUrl, form);
+  } catch (e) {
+    if (__DEV__) console.warn(`Upload to Cloudinary failed (${type}):`, e);
     throw new ApiError(
       0,
-      'The upload failed. Check your connection and try again.',
+      type === 'video'
+        ? "The video didn't finish uploading. Check your connection (Wi-Fi is best for videos) and try again."
+        : 'The upload failed. Check your connection and try again.',
       'upload_network'
     );
   }
-  if (!res.ok) {
-    const err = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+  if (res.status < 200 || res.status >= 300) {
+    const err = res.body as { error?: { message?: string } } | null;
     throw new ApiError(
       res.status,
       err?.error?.message ?? 'The upload failed. Try again.',
       'upload_failed'
     );
   }
-  const result = (await res.json()) as CloudinaryResult;
+  const result = res.body as CloudinaryResult;
   const input: RegisterMediaInput = {
     publicId: result.public_id,
     version: result.version,

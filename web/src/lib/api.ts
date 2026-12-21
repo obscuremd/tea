@@ -28,7 +28,13 @@ import type {
  * The website's API client. Same endpoints as the app (api/contract/api-types.ts), same behaviour:
  * the access token goes in Authorization; on a 401 it swaps the refresh token for a new pair once.
  */
-export const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8800').replace(/\/$/, '');
+/**
+ * The API. Without VITE_API_URL it's the computer serving this page, port 8800: http://localhost:8800 on
+ * your Mac, http://192.168.x.x:8800 when you open the site from your phone on the same Wi-Fi.
+ */
+export const API_URL = (
+  import.meta.env.VITE_API_URL || `${location.protocol}//${location.hostname}:8800`
+).replace(/\/$/, '');
 
 const TOKEN_KEY = 'tea.accessToken';
 const REFRESH_KEY = 'tea.refreshToken';

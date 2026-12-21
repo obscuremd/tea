@@ -19,6 +19,27 @@ export const storiesRouter = Router();
 export const mediaRouter = Router();
 export const rewardsRouter = Router();
 
+/** What each route accepts. The routes validate with these, and src/docs builds the API docs from them. */
+export const discoverInputs = {
+  searchQuery: z.object({
+    q: z.string().trim().max(80).default(''),
+    type: z.enum(['all', 'users', 'posts']).default('all'),
+  }),
+  recentSearch: z.object({ q: z.string().trim().max(80) }),
+  notificationsQuery: z.object({ cursor }),
+  createStory: z.object({ mediaId: objectId, caption: z.string().trim().max(200).default('') }),
+  mediaSign: z.object({ type: z.enum(['image', 'video']).default('image') }),
+  registerMedia: z.object({
+    publicId: z.string().min(1).max(300),
+    version: z.coerce.number().int().positive(),
+    signature: z.string().min(10).max(100),
+    type: z.enum(['image', 'video']),
+    width: z.number().int().min(0).max(20_000).default(0),
+    height: z.number().int().min(0).max(20_000).default(0),
+    durationSec: z.number().min(0).max(3600).nullable().optional(),
+  }),
+};
+
 /** GET /topics */
 topicsRouter.get('/', (_req, res) => {
   res.set('Cache-Control', 'public, max-age=86400').json(TOPICS);
@@ -31,13 +52,7 @@ const contains = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g
 
 /** GET /search?q=&type=all|users|posts */
 searchRouter.get('/', optionalAuth, async (req, res) => {
-  const q = parse(
-    z.object({
-      q: z.string().trim().max(80).default(''),
-      type: z.enum(['all', 'users', 'posts']).default('all'),
-    }),
-    req.query
-  );
+  const q = parse(discoverInputs.searchQuery, req.query);
   const viewer = req.userId ?? null;
   if (!q.q) {
     res.json({ users: [], posts: [] });
@@ -84,7 +99,7 @@ searchRouter.get('/recent', requireAuth, async (req, res) => {
 
 /** POST /search/recent { q }: remember a search the user committed to (keeps the newest 8) */
 searchRouter.post('/recent', requireAuth, async (req, res) => {
-  const { q } = parse(z.object({ q: z.string().trim().max(80) }), req.body);
+  const { q } = parse(discoverInputs.recentSearch, req.body);
   if (q.length >= 2) {
     await User.updateOne({ _id: me(req) }, { $pull: { recentSearches: q } });
     await User.updateOne(
@@ -134,7 +149,7 @@ trendingRouter.get('/', async (_req, res) => {
 
 /** GET /notifications?cursor= */
 notificationsRouter.get('/', requireAuth, async (req, res) => {
-  const q = parse(z.object({ cursor }), req.query);
+  const q = parse(discoverInputs.notificationsQuery, req.query);
   const rows = await Notification.find({ user: me(req), ...olderThan(decodeCursor(q.cursor)) })
     .sort({ createdAt: -1, _id: -1 })
     .limit(41);
@@ -179,10 +194,7 @@ storiesRouter.get('/', requireAuth, async (req, res) => {
 
 /** POST /stories { mediaId, caption }: up for 24 hours */
 storiesRouter.post('/', requireAuth, async (req, res) => {
-  const body = parse(
-    z.object({ mediaId: objectId, caption: z.string().trim().max(200).default('') }),
-    req.body
-  );
+  const body = parse(discoverInputs.createStory, req.body);
   const file = await MediaFile.findOne({ _id: body.mediaId, owner: me(req) });
   if (!file) throw badRequest('The photo didn’t finish uploading. Try again.', 'media_missing');
   const story = await Story.create({
@@ -235,27 +247,13 @@ storiesRouter.get('/:userId', requireAuth, async (req, res) => {
 
 /** POST /media/sign { type }: permission to upload one file straight to Cloudinary */
 mediaRouter.post('/sign', requireAuth, (req, res) => {
-  const body = parse(
-    z.object({ type: z.enum(['image', 'video']).default('image') }),
-    req.body ?? {}
-  );
+  const body = parse(discoverInputs.mediaSign, req.body ?? {});
   res.json(signUpload(me(req), body.type));
 });
 
 /** POST /media: register what Cloudinary returned → a Media id to put in a post, story or profile */
 mediaRouter.post('/', requireAuth, async (req, res) => {
-  const body = parse(
-    z.object({
-      publicId: z.string().min(1).max(300),
-      version: z.coerce.number().int().positive(),
-      signature: z.string().min(10).max(100),
-      type: z.enum(['image', 'video']),
-      width: z.number().int().min(0).max(20_000).default(0),
-      height: z.number().int().min(0).max(20_000).default(0),
-      durationSec: z.number().min(0).max(3600).nullable().optional(),
-    }),
-    req.body
-  );
+  const body = parse(discoverInputs.registerMedia, req.body);
   if (!body.publicId.startsWith(`tea/${me(req)}/`))
     throw badRequest('That upload belongs to someone else.', 'media_foreign');
   if (!verifyUpload(body.publicId, body.version, body.signature)) {

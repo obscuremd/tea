@@ -19,6 +19,7 @@ import { Image } from '@/components/ui/image';
 import { Text } from '@/components/ui/text';
 import { UserAvatar } from '@/components/user-avatar';
 import { api, type Post, type Topic, type UserSummary } from '@/lib/api';
+import { API_URL } from '@/lib/api/client';
 import { formatCount, timeShort } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -96,11 +97,14 @@ export function EngagementBar({
   );
 }
 
-/** Links open the post on the website (web/), which also has the "open in the app" path. */
-const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? 'https://tea-dusky.vercel.app').replace(
-  /\/$/,
-  ''
-);
+/**
+ * Links open the post on the website (web/). Without EXPO_PUBLIC_WEB_URL they point at the website's dev
+ * server on the same computer as the API (port 5173), e.g. http://192.168.100.53:5173.
+ */
+const WEB_URL = (
+  process.env.EXPO_PUBLIC_WEB_URL ||
+  (/:\d+$/.test(API_URL) ? API_URL.replace(/:\d+$/, ':5173') : '')
+).replace(/\/$/, '');
 export const postLink = (id: string) => `${WEB_URL}/p/${id}`;
 
 export function sharePost(post: Pick<Post, 'id' | 'caption'>) {

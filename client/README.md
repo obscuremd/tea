@@ -21,7 +21,7 @@ Scan the QR code with Expo Go (SDK 58). Start the API first (cd ../api && npm ru
 
 - EXPO_PUBLIC_API_URL: the API's address as your phone sees it, e.g. http://192.168.100.53:8800 (your Mac's Wi-Fi address; localhost means the phone itself).
 - EXPO_PUBLIC_LIVE: which features use the real API. * means all; leave it empty to run on the built-in mock data with no server.
-- EXPO_PUBLIC_WEB_URL: the website, used for shared post links (/p/<id>).
+- EXPO_PUBLIC_WEB_URL: the website, used for shared post links (/p/<id>). For now that's the website running on your Mac, e.g. http://192.168.100.53:5173 (leave it empty to use the API's address with port 5173).
 
 Checks: npm run typecheck.
 

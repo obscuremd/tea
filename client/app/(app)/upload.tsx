@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/text';
 import { UserAvatar } from '@/components/user-avatar';
 import { KeyboardAvoider } from '@/components/layout/keyboard-avoider';
 import { api, type CreatePostInput, type UserSummary } from '@/lib/api';
+import { tooLargeReason } from '@/lib/api/media';
 import { useAuth } from '@/lib/auth';
 import { haptics } from '@/lib/haptics';
 import { queryClient } from '@/lib/query';
@@ -57,6 +58,12 @@ export default function UploadScreen() {
       videoMaxDuration: MAX_SHORT_SECONDS,
     });
     if (res.canceled) return;
+    // the free Cloudinary plan cuts off big files mid-upload, so say so now instead of failing later
+    const tooBig = res.assets.map(tooLargeReason).find(Boolean);
+    if (tooBig) {
+      toast({ title: 'File too large', description: tooBig, variant: 'error' });
+      return;
+    }
     const clip = res.assets.find((a) => a.type === 'video');
     if (clip) {
       const seconds = Math.round((clip.duration ?? 0) / 1000); // the picker reports milliseconds
